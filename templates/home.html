@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}InternTrack | Discover, Analyze, Track{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow">For students and internship seekers</span>
+            <h1>Find internships. Improve your resume. Track every application.</h1>
+            <p>
+                InternTrack brings internship discovery, resume analysis,
+                skill-gap guidance, and application tracking together in one
+                organized student dashboard.
+            </p>
+
+            <div class="hero-actions">
+                {% if user.is_authenticated %}
+                <a class="btn btn-primary" href="{% url 'accounts:dashboard' %}">
+                    Go to dashboard
+                </a>
+                <a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">
+                    Edit profile
+                </a>
+                {% else %}
+                <a class="btn btn-primary" href="{% url 'accounts:register' %}">
+                    Create your account
+                </a>
+                <a class="btn btn-secondary" href="{% url 'accounts:login' %}">
+                    Login
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="InternTrack workflow summary">
+            <h2>Your internship workflow</h2>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <strong>Discover</strong>
+                    <span>Find relevant opportunities</span>
+                </div>
+                <div class="stat-card">
+                    <strong>Analyze</strong>
+                    <span>Compare your resume with a role</span>
+                </div>
+                <div class="stat-card">
+                    <strong>Track</strong>
+                    <span>Follow every application status</span>
+                </div>
+                <div class="stat-card">
+                    <strong>Improve</strong>
+                    <span>Identify skills to strengthen</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">How InternTrack helps</span>
+            <h2>One place for your complete internship journey</h2>
+            <p>
+                Stop managing opportunities, resumes, deadlines, and application
+                updates across different websites and notes.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <article class="feature-card">
+                <div class="feature-number">01</div>
+                <h3>Discover opportunities</h3>
+                <p>
+                    Browse internship listings with role details, eligibility,
+                    required skills, deadlines, and official application links.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-number">02</div>
+                <h3>Analyze your resume</h3>
+                <p>
+                    Upload a PDF resume and compare it with an internship
+                    description to understand matching skills and possible gaps.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-number">03</div>
+                <h3>Track applications</h3>
+                <p>
+                    Save opportunities and update statuses such as Applied,
+                    Under Review, Shortlisted, Selected, or Rejected.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

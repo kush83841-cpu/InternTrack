@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | InternTrack{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">Student dashboard</span>
+                <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+                <p>
+                    Complete your profile, discover internships, and keep
+                    every application organized.
+                </p>
+            </div>
+
+            <a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">
+                Edit profile
+            </a>
+        </div>
+
+        <div class="dashboard-grid">
+            <article class="dashboard-card">
+                <h2>Profile completion</h2>
+                <p>
+                    A complete profile helps InternTrack understand your
+                    skills and recommend better internships.
+                </p>
+
+                <div class="profile-progress" aria-hidden="true">
+                    <div class="profile-progress-bar" style="width: {{ profile_completion }}%;"></div>
+                </div>
+
+                <p><strong>{{ profile_completion }}% complete</strong></p>
+
+                {% if profile_completion < 100 %} <a href="{% url 'accounts:profile_edit' %}">
+                    Complete your profile
+                    </a>
+                    {% else %}
+                    <p>Your profile is complete.</p>
+                    {% endif %}
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Your profile</h2>
+
+                {% if profile.college %}
+                <p><strong>College:</strong> {{ profile.college }}</p>
+                {% endif %}
+
+                {% if profile.degree %}
+                <p><strong>Degree:</strong> {{ profile.degree }}</p>
+                {% endif %}
+
+                {% if profile.graduation_year %}
+                <p>
+                    <strong>Graduation year:</strong>
+                    {{ profile.graduation_year }}
+                </p>
+                {% endif %}
+
+                {% if profile.skill_list %}
+                <div class="skill-tags">
+                    {% for skill in profile.skill_list %}
+                    <span class="skill-tag">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-state">
+                    Add your skills so InternTrack can match you with
+                    suitable internships.
+                </p>
+                {% endif %}
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Application overview</h2>
+                <p>
+                    <strong>{{ total_applications }}</strong> tracked applications ·
+                    <strong>{{ saved_count }}</strong> saved internships
+                </p>
+
+                <ul class="internship-meta">
+                    {% for item in status_counts %}
+                    <li>
+                        <span class="badge badge-{{ item.value }}">
+                            {{ item.label }}
+                        </span>
+                        <strong>{{ item.count }}</strong>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <p>
+                    <a href="{% url 'applications:my_applications' %}">
+                        Open my applications
+                    </a>
+                </p>
+            </article>
+        </div>
+
+        <section class="tracker-section">
+            <h2>Recent applications</h2>
+
+            {% if recent_applications %}
+            <div class="tracker-list">
+                {% for application in recent_applications %}
+                <article class="tracker-card">
+                    <div>
+                        <span class="badge badge-{{ application.status }}">
+                            {{ application.get_status_display }}
+                        </span>
+                        <h3>{{ application.internship.title }}</h3>
+                        <p>{{ application.internship.company }}</p>
+                    </div>
+                    <div class="tracker-actions">
+                        <a class="btn btn-secondary btn-small" href="{% url 'applications:update' application.pk %}">
+                            Update status
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-results">
+                <h2>No applications tracked yet</h2>
+                <p>Discover an internship and add it to your tracker.</p>
+                <a class="btn btn-primary" href="{% url 'internships:list' %}">
+                    Discover internships
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="tracker-section">
+            <h2>Upcoming deadlines</h2>
+
+            {% if upcoming_deadlines %}
+            <div class="tracker-list">
+                {% for saved in upcoming_deadlines %}
+                <article class="tracker-card">
+                    <div>
+                        <h3>{{ saved.internship.title }}</h3>
+                        <p>{{ saved.internship.company }}</p>
+                        <p>
+                            <strong>Apply by:</strong>
+                            {{ saved.internship.deadline|date:'d M Y' }}
+                        </p>
+                    </div>
+                    <div class="tracker-actions">
+                        <a class="btn btn-primary btn-small" href="{% url 'internships:detail' saved.internship.pk %}">
+                            View internship
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-results">
+                <h2>No upcoming saved deadlines</h2>
+                <p>Save an internship and its deadline will appear here.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

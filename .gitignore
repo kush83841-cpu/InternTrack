@@ -1,0 +1,17 @@
+# Virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local database and uploaded files
+db.sqlite3
+media/
+
+# Environment variables and secrets
+.env
+
+# Collected static files
+staticfiles/

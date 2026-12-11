@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ internship.title }} | InternTrack{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <a class="back-link" href="{% url 'internships:list' %}">
+            ← Back to internships
+        </a>
+
+        <div class="page-heading">
+            <div>
+                <span class="badge">{{ internship.get_work_mode_display }}</span>
+                {% if internship.is_deadline_passed %}
+                <span class="badge badge-closed">Deadline passed</span>
+                {% endif %}
+                <h1>{{ internship.title }}</h1>
+                <p>{{ internship.company }}</p>
+            </div>
+        </div>
+
+        <div class="detail-layout">
+            <article class="detail-card">
+                <h2>About this internship</h2>
+                <p>{{ internship.description }}</p>
+
+                {% if internship.eligibility %}
+                <h2>Eligibility</h2>
+                <p>{{ internship.eligibility }}</p>
+                {% endif %}
+
+                {% if internship.skill_list %}
+                <h2>Skills required</h2>
+                <div class="skill-tags">
+                    {% for skill in internship.skill_list %}
+                    <span class="skill-tag">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </article>
+
+            <aside class="detail-sidebar">
+                <h2>Internship details</h2>
+
+                <ul class="internship-meta">
+                    {% if internship.location %}
+                    <li><strong>Location:</strong> {{ internship.location }}</li>
+                    {% endif %}
+                    <li>
+                        <strong>Work mode:</strong>
+                        {{ internship.get_work_mode_display }}
+                    </li>
+                    {% if internship.stipend %}
+                    <li><strong>Stipend:</strong> {{ internship.stipend }}</li>
+                    {% endif %}
+                    {% if internship.duration %}
+                    <li><strong>Duration:</strong> {{ internship.duration }}</li>
+                    {% endif %}
+                    {% if internship.deadline %}
+                    <li>
+                        <strong>Apply by:</strong>
+                        {{ internship.deadline|date:'d M Y' }}
+                    </li>
+                    {% endif %}
+                    {% if internship.source_name %}
+                    <li><strong>Source:</strong> {{ internship.source_name }}</li>
+                    {% endif %}
+                </ul>
+
+                {% if internship.application_url %}
+                <a class="btn btn-primary btn-full" href="{{ internship.application_url }}" target="_blank"
+                    rel="noopener noreferrer">
+                    Apply on official page
+                </a>
+                {% else %}
+                <p class="empty-state">
+                    Official application link is not available for this
+                    listing yet.
+                </p>
+                {% endif %}
+                <div class="detail-actions">
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'applications:toggle_save' internship.pk %}">
+                        {% csrf_token %}
+                        {% if is_saved %}
+                        <button class="btn btn-danger btn-full" type="submit">
+                            Remove from saved
+                        </button>
+                        {% else %}
+                        <button class="btn btn-secondary btn-full" type="submit">
+                            Save internship
+                        </button>
+                        {% endif %}
+                    </form>
+
+                    {% if tracked_application %}
+                    <span class="badge badge-{{ tracked_application.status }}">
+                        {{ tracked_application.get_status_display }}
+                    </span>
+                    <a class="btn btn-primary btn-full" href="{% url 'applications:update' tracked_application.pk %}">
+                        Update application status
+                    </a>
+                    {% else %}
+                    <form method="post" action="{% url 'applications:start_tracking' internship.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-primary btn-full" type="submit">
+                            I applied — track it
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% else %}
+                    <a class="btn btn-primary btn-full" href="{% url 'accounts:login' %}?next={{ request.path }}">
+                        Login to save or track
+                    </a>
+                    {% endif %}
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

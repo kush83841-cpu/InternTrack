@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume Analysis | InternTrack{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">Analyze</span>
+                <h1>Resume analysis</h1>
+                <p>
+                    Upload your PDF resume to see the skills InternTrack
+                    finds and how they match each internship.
+                </p>
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <h2>Upload resume</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="{{ form.file.id_for_label }}">
+                        {{ form.file.label }}
+                    </label>
+                    {{ form.file }}
+                    {% if form.file.help_text %}
+                        <p>{{ form.file.help_text }}</p>
+                    {% endif %}
+                    {% for error in form.file.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <button class="btn btn-primary" type="submit">
+                    Upload and analyse
+                </button>
+            </form>
+        </div>
+
+        {% if latest_resume %}
+            <div class="detail-card">
+                <h2>Latest resume</h2>
+                <p>
+                    <strong>{{ latest_resume.original_name }}</strong><br>
+                    Uploaded on
+                    {{ latest_resume.uploaded_at|date:'d M Y, h:i A' }}
+                </p>
+
+                <h3>Skills found</h3>
+                {% if latest_resume.skill_list %}
+                    <div class="skill-tags">
+                        {% for skill in latest_resume.skill_list %}
+                            <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>
+                        No known skills were found in this resume yet.
+                        Check the extracted text below.
+                    </p>
+                {% endif %}
+
+                {% if latest_resume.extracted_text %}
+                    <details>
+                        <summary>View extracted resume text</summary>
+                        <pre>{{ latest_resume.extracted_text }}</pre>
+                    </details>
+                {% endif %}
+            </div>
+
+            {% if matches %}
+                <h2>Internship matches for this resume</h2>
+                <p>
+                    Scores are guidance based on required skills.
+                    They do not guarantee selection.
+                </p>
+
+                <div class="internship-grid">
+                    {% for match in matches %}
+                        <article class="internship-card">
+                            <div>
+                                <span class="badge match-badge">
+                                    {{ match.score }}% resume match
+                                </span>
+                            </div>
+
+                            <h3>{{ match.internship.title }}</h3>
+                            <p>{{ match.internship.company }}</p>
+
+                            {% if match.matched_skills %}
+                                <p>
+                                    <strong>Matching skills:</strong>
+                                    {{ match.matched_skills|join:', ' }}
+                                </p>
+                            {% endif %}
+
+                            {% if match.missing_skills %}
+                                <p class="skill-gap">
+                                    <strong>Skills to learn:</strong>
+                                    {{ match.missing_skills|join:', ' }}
+                                </p>
+                            {% endif %}
+
+                            <a
+                                class="btn btn-secondary"
+                                href="{% url 'internships:detail' match.internship.pk %}"
+                            >
+                                View details
+                            </a>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

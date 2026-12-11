@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}My applications | InternTrack{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">Track</span>
+                <h1>My applications</h1>
+                <p>
+                    Follow every application from Applied to Selected and
+                    keep your saved internships in one place.
+                </p>
+            </div>
+            <a class="btn btn-primary" href="{% url 'internships:list' %}">
+                Discover internships
+            </a>
+        </div>
+
+        <form class="filter-bar" method="get" action="{% url 'applications:my_applications' %}">
+            <div class="form-group">
+                <label for="status">Filter by status</label>
+                <select class="form-control" id="status" name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option
+                            value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}
+                        >
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a class="btn btn-secondary" href="{% url 'applications:my_applications' %}">
+                Clear
+            </a>
+        </form>
+
+        {% if applications %}
+            <div class="tracker-list">
+                {% for application in applications %}
+                    <article class="tracker-card">
+                        <div>
+                            <span class="badge badge-{{ application.status }}">
+                                {{ application.get_status_display }}
+                            </span>
+                            <h3>{{ application.internship.title }}</h3>
+                            <p class="internship-company">
+                                {{ application.internship.company }}
+                            </p>
+                            <ul class="internship-meta">
+                                <li>
+                                    <strong>Applied on:</strong>
+                                    {{ application.applied_on|date:'d M Y' }}
+                                </li>
+                                {% if application.internship.deadline %}
+                                    <li>
+                                        <strong>Deadline:</strong>
+                                        {{ application.internship.deadline|date:'d M Y' }}
+                                    </li>
+                                {% endif %}
+                                <li>
+                                    <strong>Last updated:</strong>
+                                    {{ application.updated_at|date:'d M Y' }}
+                                </li>
+                            </ul>
+                            {% if application.notes %}
+                                <p class="tracker-notes">{{ application.notes }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="tracker-actions">
+                            <a
+                                class="btn btn-secondary btn-small"
+                                href="{% url 'internships:detail' application.internship.pk %}"
+                            >
+                                View internship
+                            </a>
+                            <a
+                                class="btn btn-primary btn-small"
+                                href="{% url 'applications:update' application.pk %}"
+                            >
+                                Update status
+                            </a>
+                            <form
+                                method="post"
+                                action="{% url 'applications:delete' application.pk %}"
+                                onsubmit="return confirm('Remove this application from your tracker?');"
+                            >
+                                {% csrf_token %}
+                                <button class="btn btn-danger btn-small" type="submit">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-results">
+                <h2>No applications here yet</h2>
+                <p>
+                    Discover an internship, apply on the official page, and
+                    add it to your tracker.
+                </p>
+                <a class="btn btn-primary" href="{% url 'internships:list' %}">
+                    Discover internships
+                </a>
+            </div>
+        {% endif %}
+
+        <section class="tracker-section">
+            <h2>Saved internships</h2>
+
+            {% if saved_internships %}
+                <div class="internship-grid">
+                    {% for saved in saved_internships %}
+                        <article class="internship-card">
+                            <span class="badge">
+                                {{ saved.internship.get_work_mode_display }}
+                            </span>
+                            <h2>{{ saved.internship.title }}</h2>
+                            <p class="internship-company">
+                                {{ saved.internship.company }}
+                            </p>
+
+                            <ul class="internship-meta">
+                                {% if saved.internship.location %}
+                                    <li>
+                                        <strong>Location:</strong>
+                                        {{ saved.internship.location }}
+                                    </li>
+                                {% endif %}
+                                {% if saved.internship.deadline %}
+                                    <li>
+                                        <strong>Apply by:</strong>
+                                        {{ saved.internship.deadline|date:'d M Y' }}
+                                    </li>
+                                {% endif %}
+                            </ul>
+
+                            <div class="internship-card-footer detail-actions">
+                                <a
+                                    class="btn btn-secondary btn-full"
+                                    href="{% url 'internships:detail' saved.internship.pk %}"
+                                >
+                                    View details
+                                </a>
+                                <form
+                                    method="post"
+                                    action="{% url 'applications:start_tracking' saved.internship.pk %}"
+                                >
+                                    {% csrf_token %}
+                                    <button class="btn btn-primary btn-full" type="submit">
+                                        I applied — track it
+                                    </button>
+                                </form>
+                                <form
+                                    method="post"
+                                    action="{% url 'applications:toggle_save' saved.internship.pk %}"
+                                >
+                                    {% csrf_token %}
+                                    <button class="btn btn-danger btn-full" type="submit">
+                                        Remove from saved
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-results">
+                    <h2>No saved internships</h2>
+                    <p>Save an internship and it will appear here.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

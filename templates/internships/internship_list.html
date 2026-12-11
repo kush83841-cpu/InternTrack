@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Internships | InternTrack{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">Discover</span>
+                <h1>Find your next internship</h1>
+                <p>
+                    Search by role, company, location, or skill and filter
+                    by work mode.
+                    {% if has_profile_skills %}
+                    Internships are sorted by how well they match
+                    your profile skills.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <form class="filter-bar" method="get" action="{% url 'internships:list' %}">
+            <div class="form-group">
+                <label for="search">Search</label>
+                <input class="form-control" id="search" type="search" name="q" value="{{ search_query }}"
+                    placeholder="Python, Django, Remote, company...">
+            </div>
+
+            <div class="form-group">
+                <label for="work-mode">Work mode</label>
+                <select class="form-control" id="work-mode" name="work_mode">
+                    <option value="">All modes</option>
+                    {% for value, label in work_modes %}
+                    <option value="{{ value }}" {% if selected_work_mode == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a class="btn btn-secondary" href="{% url 'internships:list' %}">
+                Clear
+            </a>
+        </form>
+
+        {% if internships %}
+        <div class="internship-grid">
+            {% for internship in internships %}
+            <article class="internship-card">
+                <div>
+                    <span class="badge">
+                        {{ internship.get_work_mode_display }}
+                    </span>
+                    {% if internship.match_score is not None %}
+                    <span class="badge badge-selected">
+                        {{ internship.match_score }}% match
+                    </span>
+                    {% endif %}
+                    {% if internship.is_deadline_passed %}
+                    <span class="badge badge-closed">Deadline passed</span>
+                    {% endif %}
+                </div>
+
+                <h2>{{ internship.title }}</h2>
+                <p class="internship-company">{{ internship.company }}</p>
+
+                <ul class="internship-meta">
+                    {% if internship.location %}
+                    <li><strong>Location:</strong> {{ internship.location }}</li>
+                    {% endif %}
+                    {% if internship.stipend %}
+                    <li><strong>Stipend:</strong> {{ internship.stipend }}</li>
+                    {% endif %}
+                    {% if internship.duration %}
+                    <li><strong>Duration:</strong> {{ internship.duration }}</li>
+                    {% endif %}
+                    {% if internship.deadline %}
+                    <li>
+                        <strong>Apply by:</strong>
+                        {{ internship.deadline|date:'d M Y' }}
+                    </li>
+                    {% endif %}
+                </ul>
+
+                {% if internship.skill_list %}
+                <div class="skill-tags">
+                    {% for skill in internship.skill_list %}
+                    <span class="skill-tag">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if internship.match_score is not None and internship.missing_skills %}
+                <p>
+                    <strong>Skills to learn:</strong>
+                    {{ internship.missing_skills|join:', ' }}
+                </p>
+                {% endif %}
+
+                <div class="internship-card-footer">
+                    <a class="btn btn-primary btn-full" href="{% url 'internships:detail' internship.pk %}">
+                        View details
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-results">
+            <h2>No internships found</h2>
+            <p>
+                Try a different search or clear the filters to see all
+                available internships.
+            </p>
+            <a class="btn btn-primary" href="{% url 'internships:list' %}">
+                View all internships
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

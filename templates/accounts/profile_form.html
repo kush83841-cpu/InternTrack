@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit profile | InternTrack{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card auth-card-wide">
+            <div class="auth-heading">
+                <span class="eyebrow">Student profile</span>
+                <h1>Complete your profile</h1>
+                <p>
+                    Add your education, skills, projects, and experience.
+                    InternTrack will use this information for internship
+                    recommendations and resume matching.
+                </p>
+            </div>
+
+            <form method="post" action="{% url 'accounts:profile_edit' %}" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                    <span class="help-text">{{ field.help_text }}</span>
+                    {% endif %}
+
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+
+                <button class="btn btn-primary btn-full" type="submit">
+                    Save profile
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                <a href="{% url 'accounts:dashboard' %}">
+                    Back to dashboard
+                </a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}
